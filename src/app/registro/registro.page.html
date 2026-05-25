@@ -1,0 +1,174 @@
+<!-- 
+<ion-content class="ion-padding">
+  <div class="registro-container">
+    <h1>HuayquiPe</h1>
+    <p>Crear nueva cuenta</p>
+  </div>
+</ion-content>
+-->
+
+<ion-content class="ion-padding">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="logo-container">
+        <h1 class="app-title">HUAYQUI</h1>
+        <p class="app-subtitle">Crear Cuenta</p>
+      </div>
+
+      <div class="mode-selector">
+        <ion-segment [value]="rol" (ionChange)="cambiarRol($event)">
+          <ion-segment-button value="usuario">
+            <ion-label>USUARIO</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="admin">
+            <ion-label>ADMINISTRADOR</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <form (ngSubmit)="onRegistroSubmit()" class="login-form">
+        
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Nombres</ion-label>
+            <ion-input 
+              type="text" 
+              [(ngModel)]="registro.nombre" 
+              name="nombre"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Apellidos</ion-label>
+            <ion-input 
+              type="text" 
+              [(ngModel)]="registro.apellido" 
+              name="apellido"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">DNI</ion-label>
+            <ion-input 
+              type="text" 
+              maxlength="8"
+              [(ngModel)]="registro.dni" 
+              name="dni"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">Fecha de Nacimiento</ion-label>
+            <ion-input 
+              type="date" 
+              [(ngModel)]="registro.fechaNacimiento" 
+              name="fechaNacimiento"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Dirección</ion-label>
+            <ion-input 
+              type="text" 
+              [(ngModel)]="registro.direccion" 
+              name="direccion"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Departamento</ion-label>
+            <ion-select 
+              [(ngModel)]="registro.departamento" 
+              name="departamento"
+              (ionChange)="onDepartamentoSeleccionado()"
+              okText="Aceptar" 
+              cancelText="Cancelar">
+              <ion-select-option *ngFor="let depto of departamentos" [value]="depto">
+                {{ depto }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Provincia</ion-label>
+            <ion-select 
+              [(ngModel)]="registro.provincia" 
+              name="provincia"
+              (ionChange)="onProvinciaSeleccionada()"
+              [disabled]="!registro.departamento"
+              okText="Aceptar" 
+              cancelText="Cancelar">
+              <ion-select-option *ngFor="let prov of provincias" [value]="prov">
+                {{ prov }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Distrito</ion-label>
+            <ion-select 
+              [(ngModel)]="registro.distrito" 
+              name="distrito"
+              [disabled]="!registro.provincia"
+              okText="Aceptar" 
+              cancelText="Cancelar">
+              <ion-select-option *ngFor="let dist of distritos" [value]="dist">
+                {{ dist }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Celular</ion-label>
+            <ion-input 
+              type="tel" 
+              maxlength="9"
+              [(ngModel)]="registro.celular" 
+              name="celular"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <ion-text color="danger" *ngIf="errorMessage">
+          <p class="error-message">{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-button 
+          expand="block" 
+          type="submit" 
+          class="login-button">
+          Registrar Cuenta
+        </ion-button>
+
+        <div class="footer-links">
+          <ion-text class="create-text">
+            <p class="create-account" (click)="irALogin()">¿Ya tienes una cuenta? Inicia sesión aquí</p>
+          </ion-text>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</ion-content>
