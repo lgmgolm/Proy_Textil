@@ -1,0 +1,566 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Seguimiento-admin</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+  <ion-segment [(ngModel)]="seccionActual" mode="md" scrollable="true">
+    <ion-segment-button value="stock"><ion-label>STOCK</ion-label></ion-segment-button>
+    <ion-segment-button value="alarmas"><ion-label>ALARMAS STOCK</ion-label></ion-segment-button>
+    <ion-segment-button value="ventas"><ion-label>EST. PEDIDOS</ion-label></ion-segment-button>
+    <ion-segment-button value="gastos"><ion-label>GEST. VENTAS</ion-label></ion-segment-button>
+    <ion-segment-button value="clientes"><ion-label>GEST. CLIENTES</ion-label></ion-segment-button>
+  </ion-segment>
+
+  <div *ngIf="seccionActual === 'stock'" class="mt-3">
+    
+    <div class="acciones-superiores ion-padding-horizontal">
+      <ion-button expand="block" color="dark" (click)="toggleFormulario()">
+        <ion-icon slot="start" [name]="mostrarFormulario ? 'close-circle' : 'add-circle'"></ion-icon>
+        {{ mostrarFormulario ? 'Cancelar Registro' : 'Nuevo Producto' }}
+      </ion-button>
+    </div>
+
+    <ion-card class="panel-agregar" *ngIf="mostrarFormulario">
+      <ion-card-header>
+        <ion-card-title class="titulo-panel" style="font-size: 1.2rem;">Registrar Mercadería</ion-card-title>
+      </ion-card-header>
+      <ion-card-content class="grid-formulario">
+        <input type="text" [(ngModel)]="nuevoProducto.codigoProducto" placeholder="Código (Ej. PROD-01)" class="input-form">
+        <input type="text" [(ngModel)]="nuevoProducto.producto" placeholder="Nombre (Ej. Casaca)" class="input-form">
+        <select [(ngModel)]="nuevoProducto.categoria" class="input-form select-combo">
+          <option value="" disabled selected>Elegir Categoría...</option>
+          <option *ngFor="let cat of categoriasLista" [value]="cat">{{ cat }}</option>
+        </select>
+        <input type="number" [(ngModel)]="nuevoProducto.cantidad" placeholder="Cant." class="input-form" min="1">
+        <select [(ngModel)]="nuevoProducto.talla" class="input-form select-combo">
+          <option value="" disabled selected>Elegir Talla...</option>
+          <option *ngFor="let talla of tallasLista" [value]="talla">{{ talla }}</option>
+        </select>
+        <input type="text" [(ngModel)]="nuevoProducto.color" placeholder="Color" class="input-form">
+        <input type="number" [(ngModel)]="nuevoProducto.precio" placeholder="Precio S/" class="input-form" min="0">
+        
+        <div class="contenedor-file-upload" style="margin-top: 10px; margin-bottom: 10px; width: 100%;">
+          <label for="foto-input" class="label-file" style="display: block; text-align: center; cursor: pointer; color: #F39C12; font-weight: bold;">📁 Seleccionar Foto</label>
+          <input type="file" id="foto-input" accept="image/png, image/jpeg" (change)="seleccionarImagen($event)" style="display: none;">
+          <div style="margin-top: 10px; text-align: center;">
+            <img *ngIf="nuevoProducto.imagen" [src]="nuevoProducto.imagen" class="preview-formulario-thumbnail" alt="Preview" style="max-height: 100px; border-radius: 8px;"/>
+          </div>
+        </div>
+
+        <ion-button expand="block" color="success" class="btn-guardar" style="width: 100%;" (click)="guardarProducto()">
+          Guardar Producto
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+    
+    <ion-searchbar 
+      placeholder="Buscar por nombre, código o categoría..." 
+      [(ngModel)]="terminoBusquedaStock" 
+      (ionInput)="filtrarStock()"
+      animated="true"
+      style="margin-top: 15px; margin-bottom: 15px; padding-left: 0; padding-right: 0;">
+    </ion-searchbar>
+
+    <div>
+      <ion-card *ngIf="stockFiltrado.length === 0">
+        <ion-card-content style="text-align: center; padding: 30px 20px;">
+          <ion-icon name="cube-outline" style="font-size: 48px; color: #92949c;"></ion-icon>
+          <h3 style="color: #92949c; margin-top: 10px;">Sin resultados</h3>
+          <p>No se encontraron productos en el inventario.</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ng-container *ngIf="stockFiltrado.length > 0">
+        <ion-card *ngFor="let item of stockFiltrado" class="stock-card">
+          <ion-item lines="none">
+            <ion-thumbnail slot="start" class="miniatura-prenda">
+              <img [src]="item.imagen" [alt]="item.producto" class="product-img"/>
+            </ion-thumbnail>
+            <div style="width: 100%; padding-top: 10px;">
+              <input type="text" [(ngModel)]="item.codigoProducto" class="celda-editable" placeholder="Código" style="width: 100%; margin-bottom: 4px; font-size: 12px; color: #e67e22; border-bottom: 1px dashed #ffd699; height: 25px; padding: 0 4px; text-align: left;">
+              <input type="text" [(ngModel)]="item.producto" class="celda-editable" placeholder="Nombre de producto" style="width: 100%; margin-bottom: 4px; font-weight: bold; text-align: left; padding: 0 4px;">
+              <select [(ngModel)]="item.categoria" class="celda-editable select-combo" style="width: 100%; text-align: left; padding: 0 4px;">
+                <option *ngFor="let cat of categoriasLista" [value]="cat">{{ cat }}</option>
+              </select>
+            </div>
+          </ion-item>
+
+          <ion-card-content>
+            <ion-grid class="ion-no-padding">
+              <ion-row class="ion-align-items-center" style="margin-bottom: 15px;">
+                <ion-col size="6">
+                  <span style="font-size: 12px; color: #92949c; font-weight: bold;">CANTIDAD</span>
+                  <div class="contenedor-cantidad" style="display: flex; align-items: center; margin-top: 4px; justify-content: flex-start;">
+                    <ion-button size="small" color="danger" fill="outline" (click)="disminuirStock(item)" style="margin:0; width: 32px;">
+                      <strong>-</strong>
+                    </ion-button>
+                    <span class="numero-stock" style="margin: 0 10px; font-weight: bold; font-size: 16px;">{{ item.cantidad }}</span>
+                    <ion-button size="small" color="success" fill="outline" (click)="aumentarStock(item)" style="margin:0; width: 32px;">
+                      <strong>+</strong>
+                    </ion-button>
+                  </div>
+                </ion-col>
+                <ion-col size="6">
+                  <span style="font-size: 12px; color: #92949c; font-weight: bold;">PRECIO</span>
+                  <div class="contenedor-precio" style="display: flex; align-items: center; background: #f4f5f8; border-radius: 8px; padding: 0 8px; margin-top: 4px;">
+                    <span class="simbolo-moneda" style="font-weight: bold; color: #3880ff; margin-right: 5px;">S/</span>
+                    <ion-input type="number" [(ngModel)]="item.precio" class="input-precio" min="0" placeholder="0.00" style="font-weight: bold;"></ion-input>
+                  </div>
+                </ion-col>
+              </ion-row>
+
+              <ion-row class="ion-align-items-center">
+                <ion-col size="6" style="padding-right: 5px;">
+                  <span style="font-size: 12px; color: #92949c; font-weight: bold;">TALLA</span>
+                  <select [(ngModel)]="item.talla" class="celda-editable select-combo" style="width: 100%; margin-top: 4px;">
+                    <option *ngFor="let talla of tallasLista" [value]="talla">{{ talla }}</option>
+                  </select>
+                </ion-col>
+                <ion-col size="6" style="padding-left: 5px;">
+                  <span style="font-size: 12px; color: #92949c; font-weight: bold;">COLOR</span>
+                  <input type="text" [(ngModel)]="item.color" class="celda-editable" placeholder="Ej. Azul" style="width: 100%; margin-top: 4px;">
+                </ion-col>
+              </ion-row>
+
+              <ion-row class="ion-justify-content-center" style="margin-top: 15px; border-top: 1px solid #f0f0f0; padding-top: 8px;">
+                <ion-button size="small" fill="clear" color="warning" (click)="actualizarDetallesProducto(item)">
+                  <ion-icon name="save-outline" slot="start"></ion-icon>
+                  Actualizar Datos
+                </ion-button>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="seccionActual === 'alarmas'" class="mt-3">
+    <ion-card *ngIf="alarmas.length === 0">
+      <ion-card-content style="text-align: center; padding: 30px 20px;">
+        <ion-icon name="checkmark-circle-outline" style="font-size: 48px; color: #2dd36f;"></ion-icon>
+        <h3 style="color: #2dd36f; margin-top: 10px;">¡Inventario Sano!</h3>
+        <p>No tienes productos con stock igual o menor a 10 unidades.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="alarmas.length > 0">
+      <ion-card *ngFor="let item of alarmas" class="alarma-card">
+        <ion-item lines="full">
+          <ion-thumbnail slot="start" class="miniatura-prenda">
+            <img [src]="item.imagen" [alt]="item.producto" />
+          </ion-thumbnail>
+          
+          <ion-label>
+            <p style="font-size: 11px; color: #e67e22; font-weight: bold; margin-bottom: 2px;">
+              {{ item.codigoProducto || 'Sin código' }}
+            </p>
+            <h2 style="font-weight: bold; color: #333;">{{ item.producto }}</h2>
+            <p>{{ item.categoria }}</p>
+          </ion-label>
+
+          <div slot="end" class="estado-badge">
+            <ion-badge color="danger" *ngIf="item.cantidad === 0">AGOTADO</ion-badge>
+            <ion-badge color="warning" *ngIf="item.cantidad > 0 && item.cantidad <= 5">CRÍTICO</ion-badge>
+            <ion-badge color="medium" *ngIf="item.cantidad > 5 && item.cantidad <= 10">BAJO</ion-badge>
+          </div>
+        </ion-item>
+        
+        <ion-card-content>
+          <ion-grid class="ion-no-padding">
+            <ion-row>
+              <ion-col size="6">
+                <span style="color: #92949c; font-size: 14px;">Stock Actual</span>
+                <div style="font-size: 18px; font-weight: bold; color: #eb445a; margin-top: 4px;">
+                  {{ item.cantidad }} uds.
+                </div>
+              </ion-col>
+              <ion-col size="6" style="text-align: right;">
+                <span style="color: #92949c; font-size: 14px;">Límite Mín.</span>
+                <div style="font-size: 16px; font-weight: bold; color: #222428; margin-top: 4px;">
+                  10 uds.
+                </div>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+
+  <div *ngIf="seccionActual === 'ventas'" class="mt-3">
+    <ion-searchbar 
+      placeholder="Buscar por cliente..." 
+      [(ngModel)]="terminoBusqueda" 
+      (ionInput)="filtrarVentas()"
+      animated="true"
+      style="margin-bottom: 15px; padding-left: 0; padding-right: 0;">
+    </ion-searchbar>
+
+    <ion-card *ngIf="ventasFiltradas.length === 0">
+      <ion-card-content style="text-align: center; padding: 30px 20px;">
+        <ion-icon name="search-outline" style="font-size: 48px; color: #92949c;"></ion-icon>
+        <h3 style="color: #92949c; margin-top: 10px;">Sin resultados</h3>
+        <p>No se encontraron pedidos con ese criterio de búsqueda.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="ventasFiltradas.length > 0">
+      <ion-card *ngFor="let item of ventasFiltradas" class="venta-card">
+        <ion-item lines="full">
+          <ion-icon name="person-circle" slot="start" style="color: #F39C12; font-size: 36px;"></ion-icon>
+          <ion-label>
+            <h2 style="font-weight: bold; color: #3880ff;">
+              {{ item.cliente?.nombres ? (item.cliente.nombres + ' ' + item.cliente.apellidos) : (item.usuario || 'Anónimo') }}
+            </h2>
+            <p style="font-size: 12px; color: #92949c;">{{ item.fecha }}</p>
+          </ion-label>
+          <div slot="end" class="estado-badge">
+            <ion-badge color="warning" *ngIf="item.estado === 'Pendiente'">Pendiente</ion-badge>
+            <ion-badge color="success" *ngIf="item.estado === 'Aprobado'">Aprobado</ion-badge>
+            <ion-badge color="danger" *ngIf="item.estado === 'Rechazado'">Rechazado</ion-badge>
+          </div>
+        </ion-item>
+        
+        <ion-card-content>
+          <ion-grid class="ion-no-padding">
+            <ion-row style="margin-bottom: 12px;">
+              <ion-col size="6">
+                <span style="font-size: 12px; color: #92949c; font-weight: bold;">MÉTODO</span>
+                <div style="margin-top: 4px;">
+                  <ion-badge color="tertiary">{{ item.metodoPago | uppercase }}</ion-badge>
+                </div>
+              </ion-col>
+              <ion-col size="6" style="text-align: right;">
+                <span style="font-size: 12px; color: #92949c; font-weight: bold;">N° OPERACIÓN</span>
+                <div style="font-size: 14px; font-weight: bold; letter-spacing: 1px; color: #333; margin-top: 4px;">
+                  {{ item.numeroOperacion }}
+                </div>
+              </ion-col>
+            </ion-row>
+            
+            <ion-row class="ion-align-items-center">
+              <ion-col [size]="item.estado === 'Pendiente' ? '6' : '12'">
+                <span style="font-size: 12px; color: #92949c; font-weight: bold;">TOTAL</span>
+                <div class="ganancia-verde" style="font-size: 18px; margin-top: 2px;">
+                  S/ {{ item.total | number:'1.2-2' }}
+                </div>
+              </ion-col>
+              <ion-col size="6" style="text-align: right;" *ngIf="item.estado === 'Pendiente'">
+                <ion-button size="small" color="danger" fill="outline" (click)="rechazarVenta(item)" style="margin: 0 4px 0 0; width: 40px;">
+                  <ion-icon name="close"></ion-icon>
+                </ion-button>
+                <ion-button size="small" color="success" (click)="aprobarVenta(item)" style="margin: 0; width: 40px;">
+                  <ion-icon name="checkmark"></ion-icon>
+                </ion-button>
+              </ion-col>
+            </ion-row>
+
+            <ion-row class="ion-justify-content-center" style="margin-top: 15px; border-top: 1px solid #f0f0f0; padding-top: 8px;">
+              <ion-button size="small" fill="clear" style="color: #F39C12;" (click)="abrirDetalleVenta(item)">
+                <ion-icon name="eye-outline" slot="start"></ion-icon>
+                Ver Detalles del Pedido
+              </ion-button>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+
+  <ion-modal [isOpen]="modalDetalleAbierto" (didDismiss)="cerrarDetalleVenta()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar style="--background: #FFF3E0;">
+          <ion-title style="color: #B8860B; font-weight: bold; font-size: 1.1rem;">Detalle del Pedido</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarDetalleVenta()" style="color: #e74c3c;">
+              <ion-icon name="close-circle" style="font-size: 28px;"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content class="ion-padding" style="--background: #f4f5f8;">
+        <div *ngIf="ventaSeleccionada">
+          
+          <ion-card style="border-radius: 16px; margin-bottom: 15px;">
+            <ion-card-header style="padding-bottom: 5px;">
+              <ion-card-title style="font-size: 1rem; color: #E67E22; font-weight: bold;">
+                <ion-icon name="person"></ion-icon> Datos del Cliente
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content style="font-size: 14px; color: #333;">
+              <p style="margin: 5px 0;"><strong>Cliente:</strong> {{ ventaSeleccionada.cliente?.nombres }} {{ ventaSeleccionada.cliente?.apellidos }}</p>
+              <p style="margin: 5px 0;"><strong>DNI:</strong> {{ ventaSeleccionada.cliente?.dni || 'N/A' }}</p>
+              <p style="margin: 5px 0;"><strong>Celular:</strong> {{ ventaSeleccionada.cliente?.celular || 'N/A' }}</p>
+              <hr style="margin: 10px 0; border-top: 1px dashed #ccc;">
+              <p style="margin: 5px 0; color: #E67E22; font-weight: bold;">Datos de Envío:</p>
+              <p style="margin: 5px 0;"><strong>Destino:</strong> {{ ventaSeleccionada.cliente?.departamento }} - {{ ventaSeleccionada.cliente?.provincia }} - {{ ventaSeleccionada.cliente?.distrito }}</p>
+              <p style="margin: 5px 0;"><strong>Dirección Exacta:</strong> {{ ventaSeleccionada.cliente?.direccionEnvio || ventaSeleccionada.direccion || 'No registrada' }}</p>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card style="border-radius: 16px; margin-bottom: 15px;">
+            <ion-card-header style="padding-bottom: 5px;">
+              <ion-card-title style="font-size: 1rem; color: #E67E22; font-weight: bold;">
+                <ion-icon name="receipt"></ion-icon> Resumen de Operación
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content style="font-size: 14px; color: #333;">
+              <p style="margin: 5px 0;"><strong>Fecha:</strong> {{ ventaSeleccionada.fecha }}</p>
+              <p style="margin: 5px 0;"><strong>Método:</strong> {{ ventaSeleccionada.metodoPago | uppercase }}</p>
+              <p style="margin: 5px 0;"><strong>N° Op:</strong> {{ ventaSeleccionada.numeroOperacion }}</p>
+            </ion-card-content>
+          </ion-card>
+
+          <h3 style="color: #B8860B; margin-top: 20px; margin-bottom: 10px; font-weight: bold; text-align: center; font-size: 1rem;">
+            Artículos Comprados
+          </h3>
+          
+          <ion-card *ngFor="let art of ventaSeleccionada.articulos" style="border-radius: 12px; margin-bottom: 10px; border: 1px solid #FFDEAD;">
+            <ion-item lines="none">
+              <ion-thumbnail slot="start" class="miniatura-prenda" *ngIf="art.imagen">
+                <img [src]="art.imagen" style="border-radius: 8px;"/>
+              </ion-thumbnail>
+              <ion-label>
+                <h2 style="font-weight: bold; color: #333; font-size: 14px;">{{ art.producto }}</h2>
+                <p style="font-size: 12px; color: #92949c;">Talla: {{ art.talla || 'N/A' }} | Color: {{ art.color || 'N/A' }}</p>
+              </ion-label>
+              <div slot="end" style="text-align: right;">
+                <span style="font-size: 11px; color: #92949c; font-weight: bold;">x{{ art.cantidadSeleccionada || art.cantidad || 1 }}</span>
+                <div class="ganancia-verde" style="font-weight: bold; margin-top: 4px; font-size: 14px;">
+                  S/ {{ art.precio }}
+                </div>
+              </div>
+            </ion-item>
+          </ion-card>
+
+          <div style="text-align: right; margin-top: 20px; padding-right: 10px; margin-bottom: 40px;">
+            <h2 style="color: #333; font-weight: bold;">
+              TOTAL PAGO: <span class="ganancia-verde">S/ {{ ventaSeleccionada.total | number:'1.2-2' }}</span>
+            </h2>
+          </div>
+
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+  <div *ngIf="seccionActual === 'gastos'" class="mt-3 ion-padding">
+  
+    <ion-card class="ion-margin-bottom">
+      <ion-card-header><ion-card-title>Filtros de Análisis</ion-card-title></ion-card-header>
+      <ion-card-content class="grid-formulario">
+        <ion-item lines="none"><ion-select [(ngModel)]="filtroMes"><ion-select-option value="6">Junio</ion-select-option></ion-select></ion-item>
+        <ion-item lines="none"><ion-select [(ngModel)]="filtroAnio"><ion-select-option value="2026">2026</ion-select-option></ion-select></ion-item>
+        <ion-button expand="block" (click)="procesarAnalitica()">FILTRAR</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="ion-text-center ion-margin-bottom">
+      <ion-card-subtitle>Ganancia Total</ion-card-subtitle>
+      <h1 style="color: #2dd36f;">S/ {{ totalGanancia | number:'1.2-2' }}</h1>
+    </ion-card>
+
+    <ion-card class="ion-text-center ion-margin-bottom">
+      <ion-card-subtitle>Ventas Realizadas</ion-card-subtitle>
+      <h1 style="color: #3880ff;">{{ totalVentas }}</h1>
+    </ion-card>
+
+    <ion-card class="ion-margin-bottom">
+  <ion-accordion-group>
+    <ion-accordion value="cat">
+      <ion-item slot="header"><ion-label>Por Categoría</ion-label></ion-item>
+      <div slot="content" class="ion-padding">
+        <div *ngFor="let c of analiticaCategorias" style="margin-bottom: 15px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <span>{{c.cat}}</span> <strong>S/ {{c.gana | number:'1.2-2'}}</strong>
+          </div>
+          <ion-progress-bar [value]="(c.gana / totalGanancia)" color="primary"></ion-progress-bar>
+        </div>
+      </div>
+    </ion-accordion>
+
+    <ion-accordion value="prod">
+      <ion-item slot="header"><ion-label>Por Producto</ion-label></ion-item>
+      <div slot="content" class="ion-padding">
+        <div *ngFor="let p of analiticaProductos" style="margin-bottom: 15px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <span>{{p.nombre}}</span> <strong>S/ {{p.gana | number:'1.2-2'}}</strong>
+          </div>
+          <ion-progress-bar [value]="(p.gana / totalGanancia)" color="secondary"></ion-progress-bar>
+        </div>
+      </div>
+    </ion-accordion>
+
+    <ion-accordion value="geo">
+      <ion-item slot="header"><ion-label>Por Ubicación</ion-label></ion-item>
+      <div slot="content" class="ion-padding">
+        <div *ngFor="let g of analiticaGeo" style="margin-bottom: 15px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <span>{{g.loc}}</span> <strong>S/ {{g.gana | number:'1.2-2'}}</strong>
+          </div>
+          <ion-progress-bar [value]="(g.gana / totalGanancia)" color="warning"></ion-progress-bar>
+        </div>
+      </div>
+    </ion-accordion>
+  </ion-accordion-group>
+</ion-card>
+
+<ion-card class="ion-padding">
+  <ion-card-subtitle>Evolución Mensual de Ganancias ({{filtroAnio}})</ion-card-subtitle>
+  
+<div class="vertical-chart-container">
+  <div *ngFor="let m of analiticaMensual" class="chart-row">
+    <div class="month-label">{{m.nombre}}</div>
+    
+    <div class="bar-track">
+      <div *ngFor="let seg of m.desglose" 
+           [style.width.%]="seg.porcentaje" 
+           [style.background-color]="seg.color"
+           class="bar-fill-stacked"
+           [title]="seg.nombre + ': S/ ' + seg.valor">
+      </div>
+    </div>
+    
+    <div class="amount-label">S/ {{m.total | number:'1.0-0'}}</div>
+  </div>
+</div>
+<div class="chart-legend" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+  <div *ngFor="let cat of categoriasLista" style="display: flex; align-items: center; font-size: 0.75rem;">
+    <div [style.background-color]="getColorCategoria(cat)" 
+         style="width: 12px; height: 12px; border-radius: 50%; margin-right: 5px;">
+    </div>
+    <span>{{ cat }}</span>
+  </div>
+</div>
+</ion-card>
+
+</div>
+
+
+<div *ngIf="seccionActual === 'clientes'" class="mt-3 ion-padding">
+  <ion-searchbar placeholder="Buscar por nombre o correo..." [(ngModel)]="terminoBusquedaClientes" (ionInput)="filtrarClientes()"></ion-searchbar>
+
+  <ion-card *ngFor="let u of listaUsuarios">
+    <ion-item lines="none">
+      <ion-icon [name]="u.bloqueado ? 'lock-closed' : 'person'" slot="start" [color]="u.bloqueado ? 'danger' : 'primary'"></ion-icon>
+      <ion-label>
+        <h2 style="font-weight: bold;">{{ u.nombres }} {{ u.apellidos }}</h2>
+        <p>{{ u.correo }}</p>
+      </ion-label>
+      
+      <ion-badge slot="end" [color]="u.comprasRealizadas > 0 ? 'success' : 'medium'">
+        {{ u.comprasRealizadas > 0 ? 'Con compras' : 'Sin compras' }}
+      </ion-badge>
+    </ion-item>
+
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <p style="font-size: 11px; color: #92949c;">ESTADO DE CUENTA</p>
+            <div [style.color]="u.bloqueado ? '#eb445a' : '#2dd36f'" style="font-weight: bold;">
+              {{ u.bloqueado ? 'BLOQUEADO' : 'ACTIVO' }}
+            </div>
+          </ion-col>
+          <ion-col size="6" style="text-align: right;">
+            <p style="font-size: 11px; color: #92949c;">TOTAL PEDIDOS</p>
+            <div style="font-weight: bold;">{{ u.comprasRealizadas }}</div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+</div>
+
+
+
+  <ion-modal [isOpen]="modalDetalleAbierto" (didDismiss)="cerrarDetalleVenta()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar style="--background: #FFF3E0;">
+          <ion-title style="color: #B8860B; font-weight: bold; font-size: 1.1rem;">Detalle del Pedido</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarDetalleVenta()" style="color: #e74c3c;">
+              <ion-icon name="close-circle" style="font-size: 28px;"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content class="ion-padding" style="--background: #f4f5f8;">
+        <div *ngIf="ventaSeleccionada">
+          
+          <ion-card style="border-radius: 16px; margin-bottom: 15px;">
+            <ion-card-header style="padding-bottom: 5px;">
+              <ion-card-title style="font-size: 1rem; color: #E67E22; font-weight: bold;">
+                <ion-icon name="person"></ion-icon> Datos del Cliente
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content style="font-size: 14px; color: #333;">
+              <p style="margin: 5px 0;"><strong>Cliente:</strong> {{ ventaSeleccionada.cliente?.nombres || ventaSeleccionada.usuario || 'Anónimo' }} {{ ventaSeleccionada.cliente?.apellidos || '' }}</p>
+              <p style="margin: 5px 0;" *ngIf="ventaSeleccionada.cliente?.dni"><strong>DNI:</strong> {{ ventaSeleccionada.cliente?.dni }}</p>
+              <p style="margin: 5px 0;"><strong>Correo:</strong> {{ ventaSeleccionada.cliente?.correo || ventaSeleccionada.correo || 'No registrado' }}</p>
+              <p style="margin: 5px 0;"><strong>Celular:</strong> {{ ventaSeleccionada.cliente?.celular || ventaSeleccionada.telefono || 'No registrado' }}</p>
+              
+              <hr style="margin: 10px 0; border-top: 1px dashed #ccc;">
+              
+              <p style="margin: 5px 0; color: #E67E22; font-weight: bold;">Datos de Envío:</p>
+              <p style="margin: 5px 0;" *ngIf="ventaSeleccionada.cliente?.departamento"><strong>Ubicación:</strong> {{ ventaSeleccionada.cliente?.departamento }} - {{ ventaSeleccionada.cliente?.provincia }} - {{ ventaSeleccionada.cliente?.distrito }}</p>
+              <p style="margin: 5px 0;"><strong>Dirección:</strong> {{ ventaSeleccionada.cliente?.direccionEnvio || ventaSeleccionada.direccion || 'No registrada' }}</p>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card style="border-radius: 16px; margin-bottom: 15px;">
+            <ion-card-header style="padding-bottom: 5px;">
+              <ion-card-title style="font-size: 1rem; color: #E67E22; font-weight: bold;">
+                <ion-icon name="receipt"></ion-icon> Resumen de Operación
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content style="font-size: 14px; color: #333;">
+              <p style="margin: 5px 0;"><strong>Fecha:</strong> {{ ventaSeleccionada.fecha }}</p>
+              <p style="margin: 5px 0;"><strong>Método:</strong> {{ ventaSeleccionada.metodoPago | uppercase }}</p>
+              <p style="margin: 5px 0;"><strong>N° Op:</strong> {{ ventaSeleccionada.numeroOperacion }}</p>
+            </ion-card-content>
+          </ion-card>
+
+          <h3 style="color: #B8860B; margin-top: 20px; margin-bottom: 10px; font-weight: bold; text-align: center; font-size: 1rem;">
+            Artículos Comprados
+          </h3>
+          
+          <ion-card *ngFor="let art of ventaSeleccionada.articulos" style="border-radius: 12px; margin-bottom: 10px; border: 1px solid #FFDEAD;">
+            <ion-item lines="none">
+              <ion-thumbnail slot="start" class="miniatura-prenda" *ngIf="art.imagen">
+                <img [src]="art.imagen" style="border-radius: 8px;"/>
+              </ion-thumbnail>
+              
+              <ion-label>
+                <h2 style="font-weight: bold; color: #333; font-size: 14px;">{{ art.producto }}</h2>
+                <p style="font-size: 12px; color: #92949c;">Talla: {{ art.talla || 'N/A' }} | Color: {{ art.color || 'N/A' }}</p>
+              </ion-label>
+              
+              <div slot="end" style="text-align: right;">
+                <span style="font-size: 11px; color: #92949c; font-weight: bold;">x{{ art.cantidadSeleccionada || art.cantidad || 1 }}</span>
+                <div class="ganancia-verde" style="font-weight: bold; margin-top: 4px; font-size: 14px;">
+                  S/ {{ art.precio }}
+                </div>
+              </div>
+            </ion-item>
+          </ion-card>
+
+          <div style="text-align: right; margin-top: 20px; padding-right: 10px; margin-bottom: 40px;">
+            <h2 style="color: #333; font-weight: bold;">
+              TOTAL PAGO: <span class="ganancia-verde">S/ {{ ventaSeleccionada.total | number:'1.2-2' }}</span>
+            </h2>
+          </div>
+
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

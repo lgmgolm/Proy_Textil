@@ -1,0 +1,385 @@
+/* =========================================
+   ESTILO GLOBAL DEL ADMIN (ANCHO Y CENTRADO)
+   ========================================= */
+ion-segment, 
+ion-card, 
+.table-container, 
+.acciones-superiores, 
+ion-searchbar,
+.mt-3 > div[style*="text-align: center"] {
+  max-width: 420px; /* ← Hace que las tarjetas y tablas sean angostas */
+  width: 100%;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+
+.mt-3 {
+  margin-top: 1.5rem;
+}
+
+/* =========================================
+   SELECTOR DE MODO (TONOS MOSTAZA - IGUAL AL LOGIN)
+   ========================================= */
+ion-segment {
+  --background: #FFF3E0;
+  border-radius: 40px;
+  padding: 4px;
+  border: 1px solid #FFD699;
+  margin-bottom: 20px;
+}
+
+
+ion-segment-button {
+  --indicator-color: #F39C12;
+  --indicator-height: 0px;
+  --border-radius: 30px;
+  --color: #B8860B;
+  --color-checked: #FFFFFF;
+  --background-checked: linear-gradient(135deg, #F39C12, #E67E22);
+  font-weight: 600;
+  font-size: 0.65rem; /* Reducido un poco para que quepan las 4 opciones */
+  min-height: 40px;
+  letter-spacing: 0.5px;
+  height: auto; /* Permite que el botón crezca hacia abajo */
+  min-height: 55px; /* Le da un poco más de altura por defecto */
+}
+
+/* Agregamos esta nueva regla para forzar el salto de línea en el texto */
+ion-segment-button ion-label {
+  white-space: normal !important; /* Obliga al texto a saltar de línea */
+  line-height: 1.1; /* Reduce el espacio entre líneas para que quepa mejor */
+  padding: 4px 0;
+  text-overflow: clip; /* Quita los puntos suspensivos */
+}
+
+/* =========================================
+   ESTILOS DE TARJETAS (ION-CARD)
+   ========================================= */
+ion-card {
+  background: #FFFDF9;
+  border-radius: 28px;
+  box-shadow: 0 15px 25px -10px rgba(210, 105, 30, 0.15);
+  border: 1px solid #FFDEAD;
+  margin-bottom: 16px;
+}
+
+.panel-agregar {
+  padding: 10px;
+}
+
+.titulo-panel {
+  color: #B8860B;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* =========================================
+   CAMPOS DE ENTRADA (INPUTS TIPO LOGIN)
+   ========================================= */
+.input-form, 
+.celda-editable {
+  flex: 1; 
+  min-width: 120px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #FFF;
+  box-shadow: 0 2px 6px rgba(210, 105, 30, 0.08);
+  border: 1px solid #FFDEAD;
+  font-size: 14px;
+  color: #B8860B; /* Texto color mostaza oscuro */
+  font-weight: 500;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+
+  &:hover, &:focus {
+    border-color: #F39C12;
+    box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+    background-color: #FFFDF9;
+  }
+}
+
+.celda-editable {
+  width: 100%;
+  height: 40px;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.select-combo {
+  cursor: pointer;
+  appearance: auto; 
+  -webkit-appearance: auto;
+  color: #B8860B;
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+ion-button {
+  --border-radius: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.btn-guardar {
+  margin-top: 15px;
+  height: 45px;
+  --background: linear-gradient(135deg, #F39C12, #E67E22, #D4A017) !important;
+  --background-activated: linear-gradient(135deg, #E67E22, #D35400) !important;
+  --box-shadow: 0 6px 14px rgba(243, 156, 18, 0.35);
+  color: white;
+}
+
+/* =========================================
+   CONTROLES DE CANTIDAD Y PRECIO
+   ========================================= */
+.contenedor-cantidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 120px; 
+  height: 100%; 
+  min-height: 40px; 
+}
+
+.numero-stock {
+  font-weight: bold;
+  font-size: 16px;
+  min-width: 24px;
+  text-align: center;
+  color: #E67E22; /* Tono naranja */
+}
+
+.contenedor-precio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFDF9; 
+  border: 1px solid #FFDEAD;
+  box-shadow: inset 0 2px 4px rgba(210, 105, 30, 0.05);
+  border-radius: 12px;
+  padding: 2px 8px;
+  max-width: 100px;
+  margin: 0 auto;
+}
+
+.simbolo-moneda {
+  font-weight: bold;
+  color: #F39C12;
+  margin-right: 4px;
+}
+
+.input-precio {
+  --background: transparent;
+  --padding-start: 0px;
+  --padding-end: 0px;
+  --padding-top: 0px;
+  --padding-bottom: 0px;
+  font-weight: bold;
+  color: #B8860B;
+  text-align: left;
+  height: 40px; 
+  box-sizing: border-box;
+  margin: 0;
+}
+
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+
+/* =========================================
+   TABLAS (VENTAS Y GASTOS) MODO CÁLIDO
+   ========================================= */
+.table-container {
+  overflow-x: auto;
+  border-radius: 24px;
+  background: #FFFDF9;
+  box-shadow: 0 15px 25px -10px rgba(210, 105, 30, 0.15);
+  border: 1px solid #FFD699;
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px; 
+
+  tr {
+    height: 60px; 
+  }
+
+  th, td {
+    border-bottom: 1px solid #FFDEAD;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    vertical-align: middle; 
+  }
+
+  th {
+    background-color: #FFF3E0;
+    color: #B8860B;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #F39C12;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:nth-child(even) {
+    background-color: #FFFaf2;
+  }
+}
+
+/* =========================================
+   IMÁGENES Y OTROS ESTILOS
+   ========================================= */
+.miniatura-prenda {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  overflow: hidden; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFF3E0; 
+  border: 1px solid #FFDEAD;
+  margin: 0 auto;
+}
+
+.product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  display: block; 
+}
+
+.grid-formulario {
+  display: flex;
+  flex-wrap: wrap; 
+  gap: 10px;
+  align-items: center;
+}
+
+.acciones-superiores {
+  display: flex;
+  justify-content: flex-end; 
+  margin-bottom: 10px;
+}
+
+/* Clases de colores para finanzas y alarmas */
+.alerta-roja {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.ganancia-verde {
+  color: #2ecc71;
+  font-weight: bold;
+}
+
+.gasto-rojo {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.estado-badge ion-badge {
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+
+.flex-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Gráfico de barras simple */
+.bar-chart-container {
+  margin-top: 15px;
+  
+  .bar-row {
+    margin-bottom: 12px;
+    
+    .label-row { 
+      display: flex; 
+      justify-content: space-between; 
+      font-size: 0.85rem; 
+      margin-bottom: 5px; 
+      color: #333;
+    }
+    
+    .bar-bg { 
+      background: #f0f0f0; 
+      height: 14px; 
+      border-radius: 7px; 
+      overflow: hidden; 
+    }
+    
+    .bar-fill { 
+      background: #f39c12; // Color Huayqui
+      height: 100%; 
+      border-radius: 7px; 
+      transition: width 1s ease-in-out; // Animación suave al filtrar
+    }
+  }
+}
+
+.vertical-chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+
+  .chart-row {
+    display: flex;
+    align-items: center;
+    
+    .month-label { width: 40px; font-size: 0.8rem; font-weight: bold; }
+    
+    .bar-track {
+      flex-grow: 1;
+      height: 18px;
+      background: #f0f0f0;
+      border-radius: 9px;
+      margin: 0 10px;
+      overflow: hidden;
+    }
+    
+    .bar-fill-vertical {
+      height: 100%;
+      background: #f39c12;
+      border-radius: 9px;
+      transition: width 1s ease-out;
+    }
+    
+    .amount-label { width: 60px; font-size: 0.75rem; text-align: right; }
+  }
+}
+
+
+.bar-track {
+  display: flex; // Permite que los segmentos se pongan uno al lado del otro
+  flex-grow: 1;
+  height: 18px;
+  background: #f0f0f0;
+  border-radius: 9px;
+  margin: 0 10px;
+  overflow: hidden;
+}
+
+.bar-fill-stacked {
+  height: 100%;
+  transition: width 0.5s ease;
+  border-right: 1px solid rgba(255,255,255,0.3); // Línea divisoria
+}

@@ -1,0 +1,77 @@
+<ion-content class="ion-padding">
+  <div class="login-wrapper">
+    <div class="login-card">
+      
+      <div class="logo-container">
+        <h1 class="app-title">HUAYQUI</h1>
+        <p class="app-subtitle">Admin</p>
+      </div>
+
+      <div class="mode-selector">
+        <ion-segment value="admin">
+          <ion-segment-button value="admin">
+            <ion-label>ACCESO ADMINISTRATIVO</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="login-form">
+        
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item" [class.has-error]="errorCorreo !== ''">
+            <ion-label position="floating">Correo electrónico</ion-label>
+            <ion-input 
+              type="email" 
+              placeholder="admin@tiendahuayqui.com"
+              [(ngModel)]="correo" 
+              name="correo"
+              (ngModelChange)="validarCorreo()">
+            </ion-input>
+          </ion-item>
+          <ion-text color="warning" *ngIf="errorCorreo !== ''">
+            <p class="error-hint">{{ errorCorreo }}</p>
+          </ion-text>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item" [class.has-error]="errorContrasena !== ''">
+            <ion-label position="floating">Contraseña</ion-label>
+            <ion-input 
+              type="password" 
+              placeholder="********"
+              [(ngModel)]="contrasena" 
+              name="contrasena"
+              (ngModelChange)="validarContrasena()">
+            </ion-input>
+          </ion-item>
+          <ion-text color="warning" *ngIf="errorContrasena !== ''">
+            <p class="error-hint">{{ errorContrasena }}</p>
+          </ion-text>
+        </div>
+
+        <ion-button 
+          expand="block" 
+          type="submit" 
+          color="dark"
+          class="login-button ion-margin-top"
+          [disabled]="correo === '' || contrasena === '' || errorCorreo !== '' || errorContrasena !== ''">
+          Ingresar al Sistema
+        </ion-button>
+
+        <div class="footer-links">
+          <ion-text class="forgot-text">
+            <p class="create-account" (click)="irARecuperoPassword()">¿Olvidé mi contraseña?</p>
+          </ion-text>
+          <ion-text class="create-text">
+            <p class="create-account" routerLink="/login">Volver a la tienda</p>
+          </ion-text>
+        </div>
+
+        <ion-text color="danger" *ngIf="errorMessage !== ''">
+          <p class="error-message">{{ errorMessage }}</p>
+        </ion-text>
+
+      </form>
+    </div>
+  </div>
+</ion-content>

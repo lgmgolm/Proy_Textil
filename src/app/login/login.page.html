@@ -1,79 +1,69 @@
 <ion-content class="ion-padding">
   <div class="login-wrapper">
     <div class="login-card">
-      <!-- Logo o Título principal -->
       <div class="logo-container">
         <h1 class="app-title">HUAYQUI</h1>
         <p class="app-subtitle">pe</p>
       </div>
 
-      <!-- Selector de modo -->
       <div class="mode-selector">
         <ion-segment [value]="modo" (ionChange)="cambiarModo($event)">
           <ion-segment-button value="usuario">
-            <ion-label>MODO USUARIO</ion-label>
+            <ion-label>INICIO DE SESION</ion-label>
           </ion-segment-button>
-          <ion-segment-button value="admin">
-            <ion-label>ADMINISTRADOR</ion-label>
-          </ion-segment-button>
+          
         </ion-segment>
       </div>
 
-      <!-- Formulario de login -->
       <form (ngSubmit)="onSubmit()" class="login-form">
-        <!-- Campo Usuario -->
         <div class="input-wrapper">
-          <ion-item lines="none" class="input-item" [class.has-error]="errorUsuario">
-            <ion-label position="floating">Usuario</ion-label>
+          <ion-item lines="none" class="input-item" [class.has-error]="errorCorreo !== ''">
+            <ion-label position="floating">Correo electrónico</ion-label>
             <ion-input 
-              type="text" 
-              [(ngModel)]="usuario" 
-              name="usuario"
-              (ionInput)="validarUsuario()">
+              type="email" 
+              [(ngModel)]="correo" 
+              name="correo"
+              (ngModelChange)="validarCorreo()">
             </ion-input>
           </ion-item>
-          <ion-text color="warning" *ngIf="errorUsuario">
-            <p class="error-hint">{{ errorUsuario }}</p>
+          <ion-text color="warning" *ngIf="errorCorreo !== ''">
+            <p class="error-hint">{{ errorCorreo }}</p>
           </ion-text>
         </div>
 
-        <!-- Campo Contraseña -->
         <div class="input-wrapper">
-          <ion-item lines="none" class="input-item" [class.has-error]="errorContrasena">
+          <ion-item lines="none" class="input-item" [class.has-error]="errorContrasena !== ''">
             <ion-label position="floating">Contraseña</ion-label>
             <ion-input 
               type="password" 
               [(ngModel)]="contrasena" 
               name="contrasena"
-              (ionInput)="validarContrasena()">
+              (ngModelChange)="validarContrasena()">
             </ion-input>
           </ion-item>
-          <ion-text color="warning" *ngIf="errorContrasena">
+          <ion-text color="warning" *ngIf="errorContrasena !== ''">
             <p class="error-hint">{{ errorContrasena }}</p>
           </ion-text>
         </div>
 
-        <!-- Botón Iniciar Sesión -->
         <ion-button 
           expand="block" 
           type="submit" 
           class="login-button"
-          [disabled]="!usuario || !contrasena || errorUsuario || errorContrasena">
+          [disabled]="correo === '' || contrasena === '' || errorCorreo !== '' || errorContrasena !== '' || isBlocked(correo)">
           Iniciar Sesión
         </ion-button>
 
-        <!-- Enlaces adicionales -->
         <div class="footer-links">
           <ion-text class="forgot-text">
-            <p class="forgot-password">¿Olvidé mi contraseña?</p>
+            <p class="create-account" (click)="irARecuperoPassord()">¿Olvidé mi contraseña?</p>
           </ion-text>
           <ion-text class="create-text">
-            <p class="create-account"(click)="irARegistro()">Crear una cuenta</p>
+            <p class="create-account" (click)="irARegistro()">Crear una cuenta</p>
           </ion-text>
         </div>
 
-        <!-- Mensaje de error general -->
-        <ion-text color="danger" *ngIf="errorMessage">
+        <ion-text color="danger" *ngIf="errorMessage !== ''">
           <p class="error-message">{{ errorMessage }}</p>
         </ion-text>
       </form>

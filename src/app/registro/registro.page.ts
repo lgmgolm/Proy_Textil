@@ -1,129 +1,161 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-//import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { IonContent,IonHeader,IonTitle, IonToolbar ,IonSegment, IonSelect,IonSelectOption,
-  IonSegmentButton, IonLabel, IonItem, IonInput, IonText, IonButton } from '@ionic/angular/standalone';
 
+// Importaciones esenciales de Firebase Modular
+import { Auth, createUserWithEmailAndPassword } from '@angular/fire/auth';
+import { Firestore, doc, setDoc } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-registro',
   templateUrl: './registro.page.html',
   styleUrls: ['./registro.page.scss'],
   standalone: true,
-  // Y decláralos dentro de este arreglo de imports:
-  imports: [
-    IonContent, 
-    IonSegment, 
-    IonSelectOption,
-    IonSelect,
-    IonSegmentButton, 
-    IonLabel, 
-    IonItem, 
-    IonInput, 
-    IonHeader, 
-    IonTitle,
-    IonText, 
-    IonToolbar,
-    IonButton, 
-    CommonModule, 
-    FormsModule
-  ] 
+  imports: [CommonModule, FormsModule, IonicModule]
 })
 export class RegistroPage implements OnInit {
 
-
-registro = {
-    nombre: '',
-    apellido: '',
+  // Objeto estructurado para el formulario
+  nuevoUsuario = {
+    nombres: '',
+    apellidos: '',
     dni: '',
     fechaNacimiento: '',
     direccion: '',
     departamento: '',
     provincia: '',
     distrito: '',
-    celular: ''
+    celular: '',
+    correo: '',
+    contrasena: ''
   };
 
-  // 4. Variable para el modo/rol seleccionado
-  rol: string = 'usuario'; 
-  
-  // Variable para el mensaje de error del HTML
+  // Variable para mostrar mensajes de error en la pantalla
   errorMessage: string = '';
-  
 
-  // --- NUEVAS VARIABLES PARA LAS LISTAS ---
-  departamentos: string[] = [];
+  // --- DATOS PARA LOS COMBOS DEPENDIENTES ---
+  departamentos: string[] = ['Lima', 'Arequipa', 'Cusco', 'Piura', 'La Libertad']; // Agrega los que necesites
   provincias: string[] = [];
   distritos: string[] = [];
 
-  // Base de datos de ejemplo (Aquí agregarás el resto del Perú luego)
-  ubicaciones: any = {
-    'Lima': {
-      'Lima': ['Cercado de Lima', 'Miraflores', 'San Isidro', 'Los Olivos'],
-      'Callao': ['Callao', 'Bellavista', 'La Perla', 'La Punta'] 
-    },
-    'Arequipa': {
-      'Arequipa': ['Arequipa', 'Cayma', 'Yanahuara'],
-      'Caylloma': ['Chivay', 'Maca', 'Yanque']
-    }
+  constructor(
+    private auth: Auth,
+    private firestore: Firestore,
+    private router: Router
+  ) { }
 
+  ngOnInit() { }
 
-
-    
-  };
-
-  constructor(private router: Router) { }
-
-
-  ngOnInit() {
-
-    // Al iniciar la pantalla, cargamos solo los departamentos
-    this.departamentos = Object.keys(this.ubicaciones);
-  }
-
-  // --- LÓGICA DE FILTRADO ---
-
+  // --- LÓGICA DE LOS COMBOS EN CASCADA ---
   onDepartamentoSeleccionado() {
-    // 1. Limpiamos provincia y distrito porque cambió el departamento
-    this.registro.provincia = '';
-    this.registro.distrito = '';
-    this.distritos = []; 
+    // Limpiamos los combos inferiores al cambiar el superior
+    this.nuevoUsuario.provincia = '';
+    this.nuevoUsuario.distrito = '';
+    this.distritos = [];
 
-    // 2. Cargamos las provincias del nuevo departamento
-    if (this.registro.departamento) {
-      this.provincias = Object.keys(this.ubicaciones[this.registro.departamento]);
+    // Simulamos la carga de provincias según el departamento
+    if (this.nuevoUsuario.departamento === 'Lima') {
+      this.provincias = ['Lima', 'Callao', 'Huarochirí', 'Cañete'];
+    } else {
+      this.provincias = ['Provincia 1', 'Provincia 2', 'Provincia 3']; // Cambiar por datos reales
     }
   }
 
-onProvinciaSeleccionada() {
-    // 1. Limpiamos el distrito porque cambió la provincia
-    this.registro.distrito = '';
+  onProvinciaSeleccionada() {
+    // Limpiamos el combo inferior
+    this.nuevoUsuario.distrito = '';
 
-    // 2. Cargamos los distritos correspondientes
-    if (this.registro.departamento && this.registro.provincia) {
-      this.distritos = this.ubicaciones[this.registro.departamento][this.registro.provincia];
+    // Simulamos la carga de distritos según la provincia
+    if (this.nuevoUsuario.provincia === 'Lima') {
+      this.distritos = ['Comas', 'Los Olivos', 'San Martín de Porres', 'Independencia', 'Miraflores'];
+    } else {
+      this.distritos = ['Distrito A', 'Distrito B', 'Distrito C']; // Cambiar por datos reales
     }
   }
 
-
-
-
+  // --- NAVEGACIÓN ---
   irALogin() {
-  this.router.navigate(['/login']);
-}
-
-// Función que se ejecuta al darle al botón "Registrar Cuenta"
-  onRegistroSubmit() {
-    console.log('Datos de registro:', this.registro);
-    console.log('Rol seleccionado:', this.rol);
-    // Aquí irá tu lógica para guardar en la base de datos más adelante
-  }
-  
-  // Función para detectar cuando cambian el segmento (Usuario/Admin)
-  cambiarRol(event: any) {
-    this.rol = event.detail.value;
+    this.router.navigate(['/login']);
   }
 
+  // --- LÓGICA DE REGISTRO ---
+  async registrarUsuario() {
+    this.errorMessage = ''; // Limpiamos errores previos
+
+    //Imprimimos en consola para ver qué campo está vacío
+    console.log("Datos capturados del formulario:", this.nuevoUsuario);
+
+    // Validamos que ningún campo esté vacío
+    if (
+      !this.nuevoUsuario.nombres ||
+      !this.nuevoUsuario.apellidos ||
+      !this.nuevoUsuario.dni ||
+      !this.nuevoUsuario.celular ||
+      !this.nuevoUsuario.direccion ||
+      !this.nuevoUsuario.departamento ||
+      !this.nuevoUsuario.provincia ||
+      !this.nuevoUsuario.distrito ||
+      !this.nuevoUsuario.correo ||
+      !this.nuevoUsuario.contrasena
+    ) {
+      this.errorMessage = 'Por favor, completa todos los campos del formulario.';
+      return;
+    }
+
+    try {
+      // PASO 1: Crear la cuenta en Firebase Authentication
+      const credencial = await createUserWithEmailAndPassword(
+        this.auth,
+        this.nuevoUsuario.correo,
+        this.nuevoUsuario.contrasena
+      );
+
+      // Extraemos el UID único generado
+      const uid = credencial.user.uid;
+
+      // PASO 2: Guardar los datos en Firestore utilizando el mismo UID
+      const usuarioDocRef = doc(this.firestore, `usuarios/${uid}`);
+      
+      await setDoc(usuarioDocRef, {
+        nombres: this.nuevoUsuario.nombres,
+        apellidos: this.nuevoUsuario.apellidos,
+        dni: this.nuevoUsuario.dni,
+        fechaNacimiento: this.nuevoUsuario.fechaNacimiento,
+        celular: this.nuevoUsuario.celular,
+        direccion: this.nuevoUsuario.direccion,
+        departamento: this.nuevoUsuario.departamento,
+        provincia: this.nuevoUsuario.provincia,
+        distrito: this.nuevoUsuario.distrito,
+        correo: this.nuevoUsuario.correo,
+        fechaRegistro: new Date().toLocaleDateString()
+      });
+
+      alert('¡Tu cuenta ha sido creada exitosamente!');
+      
+      // Limpiamos el formulario
+      this.nuevoUsuario = {
+        nombres: '', apellidos: '', dni: '', fechaNacimiento: '', direccion: '', 
+        departamento: '', provincia: '', distrito: '', celular: '', correo: '', contrasena: ''
+      };
+
+      // Redireccionamos a la vista del cliente
+      this.router.navigate(['/cliente']);
+
+    } catch (error: any) {
+      console.error('Error durante el proceso de registro:', error);
+      
+      // Manejo de errores visuales para el usuario
+      if (error.code === 'auth/email-already-in-use') {
+        this.errorMessage = 'Este correo electrónico ya se encuentra registrado.';
+      } else if (error.code === 'auth/weak-password') {
+        this.errorMessage = 'La contraseña es muy débil. Debe tener al menos 6 caracteres.';
+      } else if (error.code === 'auth/invalid-email') {
+        this.errorMessage = 'El formato del correo electrónico no es válido.';
+      } else {
+        this.errorMessage = 'Ocurrió un inconveniente al crear la cuenta. Inténtalo de nuevo.';
+      }
+    }
+  }
 }

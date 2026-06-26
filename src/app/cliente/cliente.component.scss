@@ -1,0 +1,9 @@
+// Añade esto a tu archivo cliente.component.scss
+ion-modal {
+  --background: #ffffff;
+  
+  // Esto asegura que el texto se vea oscuro
+  h2, p, h3 {
+    color: #333333 !important;
+  }
+}

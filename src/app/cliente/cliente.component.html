@@ -1,0 +1,349 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button id="menu-usuario">
+        <ion-icon name="person-circle-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Tienda Huayqui</ion-title>
+    
+    <ion-buttons slot="end">
+      <ion-button (click)="cambiarVista('carrito')" *ngIf="vistaActual === 'catalogo'">
+        🛒 Carrito<ion-badge color="danger" *ngIf="cantidadArticulos > 0">{{ cantidadArticulos }}</ion-badge>
+      </ion-button>
+      <ion-button (click)="cambiarVista('catalogo')" *ngIf="vistaActual !== 'catalogo'">
+        Volver
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-popover #popoverMenu trigger="menu-usuario" side="bottom" alignment="start">
+  <ng-template>
+    <ion-content>
+      <ion-list>
+        
+        <ion-item button (click)="cambiarVista('historial'); popoverMenu.dismiss()">
+          <ion-icon name="time-outline" slot="start"></ion-icon>
+          <ion-label>Mis Pedidos</ion-label>
+        </ion-item>
+        
+        <ion-item button (click)="cerrarSesion(); popoverMenu.dismiss()" color="light">
+          <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+          <ion-label color="danger">Cerrar sesión</ion-label>
+        </ion-item>
+        
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-popover>
+
+
+<ion-content class="ion-padding">
+
+
+<div *ngIf="vistaActual === 'historial'" class="ion-padding">
+    <h2 style="text-align: center;">Historial de Pedidos</h2>
+    
+    <ion-card *ngFor="let v of miHistorial" button (click)="abrirDetallePedido(v)" style="margin-bottom: 15px;">
+      <ion-card-header>
+        <ion-card-subtitle>{{ v.fecha }}</ion-card-subtitle>
+        <ion-card-title>S/ {{ v.total | number:'1.2-2' }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Estado: <strong [style.color]="v.estado === 'Aprobado' ? 'green' : 'red'">{{ v.estado }}</strong></p>
+        <p>Operación: {{ v.numeroOperacion }}</p>
+      </ion-card-content>
+    </ion-card>
+
+
+
+    <div *ngIf="miHistorial.length === 0" style="text-align: center; margin-top: 20px;">
+      <p>Aún no tienes pedidos registrados.</p>
+    </div>
+  </div>
+
+
+
+
+
+  <div *ngIf="vistaActual === 'catalogo'">
+    
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6">
+          <ion-item>
+            <ion-label position="stacked">Categoría</ion-label>
+            <ion-select [(ngModel)]="filtroCategoria" (ionChange)="aplicarFiltros()" interface="popover">
+              <ion-select-option *ngFor="let cat of categoriasLista" [value]="cat">{{ cat }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+        <ion-col size="6">
+          <ion-item>
+            <ion-label position="stacked">Talla</ion-label>
+            <ion-select [(ngModel)]="filtroTalla" (ionChange)="aplicarFiltros()" interface="popover">
+              <ion-select-option *ngFor="let talla of tallasLista" [value]="talla">{{ talla }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <div *ngIf="productosFiltrados.length === 0" style="text-align: center; margin-top: 30px;">
+      <p>No se encontraron productos con estos filtros.</p>
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6" size-md="4" size-lg="3" *ngFor="let item of productosFiltrados">
+          <ion-card>
+            <img [src]="item.imagen" [alt]="item.producto" style="height: 150px; object-fit: cover; width: 100%;"/>
+            <ion-card-header style="padding-bottom: 0;">
+              <ion-card-subtitle>{{ item.categoria }} - Talla {{ item.talla }}</ion-card-subtitle>
+              <ion-card-title style="font-size: 1rem;">{{ item.producto }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <h2 style="color: #2dd36f; font-weight: bold; margin-top: 10px;">S/ {{ item.precio | number:'1.2-2' }}</h2>
+              <ion-button expand="block" color="dark" style="margin-top: 10px;" (click)="agregarAlCarrito(item)">
+                Agregar
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+  </div>
+
+  <div *ngIf="vistaActual === 'carrito'">
+    
+    <h2 style="margin-left: 15px;">Tu Pedido</h2>
+
+    <div *ngIf="carrito.length === 0" style="text-align: center; margin-top: 30px;">
+      <p>Tu carrito está vacío.</p>
+      <ion-button (click)="cambiarVista('catalogo')">Explorar Productos</ion-button>
+    </div>
+
+    <ion-list *ngIf="carrito.length > 0">
+      <ion-item *ngFor="let item of carrito">
+        <ion-thumbnail slot="start">
+          <img [src]="item.imagen" [alt]="item.producto" />
+        </ion-thumbnail>
+        
+        <ion-label>
+          <h2>{{ item.producto }}</h2>
+          <p>Talla: {{ item.talla }} | Color: {{ item.color }}</p>
+          <h3 style="color: #2dd36f; font-weight: bold;">S/ {{ (item.precio * item.cantidadSeleccionada) | number:'1.2-2' }}</h3>
+        </ion-label>
+
+        <div slot="end" style="display: flex; align-items: center;">
+          <ion-button size="small" fill="clear" color="danger" (click)="disminuirEnCarrito(item)">-</ion-button>
+          <span style="margin: 0 10px; font-weight: bold;">{{ item.cantidadSeleccionada }}</span>
+          <ion-button size="small" fill="clear" color="success" (click)="aumentarEnCarrito(item)">+</ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+
+    <ion-card *ngIf="carrito.length > 0" style="margin-top: 20px;">
+      <ion-card-content>
+        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 15px;">
+          <span>Total a Pagar:</span>
+          <span style="color: #2dd36f;">S/ {{ totalPagar | number:'1.2-2' }}</span>
+        </div>
+        <ion-button expand="block" color="primary" size="large" (click)="procederAlPago()">
+          Proceder al Pago
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+ <div *ngIf="vistaActual === 'pago'">
+    
+    <ion-button fill="clear" color="medium" (click)="cambiarVista('carrito')">
+      <ion-icon name="arrow-back-outline" slot="start"></ion-icon> Volver al carrito
+    </ion-button>
+
+    <h2 style="margin-left: 15px; text-align: center;">Completar Pago</h2>
+    <h3 style="text-align: center; color: #2dd36f; font-weight: bold;">Monto: S/ {{ totalPagar | number:'1.2-2' }}</h3>
+
+    <ion-card style="margin-top: 20px; padding: 10px; border: 1px solid #FFDEAD; border-radius: 16px;">
+      <h3 style="margin-left: 15px; color: #E67E22; font-weight: bold;">
+        <ion-icon name="person"></ion-icon> Datos Personales
+      </h3>
+      
+      <ion-item lines="full">
+        <ion-label position="stacked">Nombres <span style="color: red;">*</span></ion-label>
+        <ion-input type="text" [(ngModel)]="datosUsuario.nombres" placeholder="Tus nombres"></ion-input>
+      </ion-item>
+      
+      <ion-item lines="full">
+        <ion-label position="stacked">Apellidos <span style="color: red;">*</span></ion-label>
+        <ion-input type="text" [(ngModel)]="datosUsuario.apellidos" placeholder="Tus apellidos"></ion-input>
+      </ion-item>
+
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          <ion-col size="6">
+            <ion-item lines="full">
+              <ion-label position="stacked">DNI <span style="color: red;">*</span></ion-label>
+              <ion-input type="tel" [(ngModel)]="datosUsuario.dni" placeholder="N° de DNI" maxlength="8"></ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6">
+            <ion-item lines="full">
+              <ion-label position="stacked">Celular <span style="color: red;">*</span></ion-label>
+              <ion-input type="tel" [(ngModel)]="datosUsuario.celular" placeholder="999 888 777"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+      <ion-item lines="full">
+        <ion-label position="stacked">Correo Electrónico <span style="color: red;">*</span></ion-label>
+        <ion-input type="email" [(ngModel)]="datosUsuario.correo" placeholder="ejemplo@correo.com"></ion-input>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label position="stacked">Fecha de Nacimiento</ion-label>
+        <ion-input type="date" [(ngModel)]="datosUsuario.fechaNacimiento"></ion-input>
+      </ion-item>
+    </ion-card>
+
+    <ion-card style="margin-top: 20px; padding: 10px; border: 1px solid #FFDEAD; border-radius: 16px;">
+      <h3 style="margin-left: 15px; color: #E67E22; font-weight: bold;">
+        <ion-icon name="location"></ion-icon> Datos de Envío
+      </h3>
+
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          <ion-col size="6">
+            <ion-item lines="full">
+              <ion-label position="stacked">Departamento <span style="color: red;">*</span></ion-label>
+              <ion-input type="text" [(ngModel)]="datosUsuario.departamento" placeholder="Ej. Lima"></ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6">
+            <ion-item lines="full">
+              <ion-label position="stacked">Provincia <span style="color: red;">*</span></ion-label>
+              <ion-input type="text" [(ngModel)]="datosUsuario.provincia" placeholder="Ej. Lima"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-item lines="full">
+        <ion-label position="stacked">Distrito <span style="color: red;">*</span></ion-label>
+        <ion-input type="text" [(ngModel)]="datosUsuario.distrito" placeholder="Ej. Los Olivos"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label position="stacked">Dirección Exacta de Envío <span style="color: red;">*</span></ion-label>
+        <ion-input type="text" [(ngModel)]="datosUsuario.direccionEnvio" placeholder="Av. / Calle / N° / Mz."></ion-input>
+      </ion-item>
+    </ion-card>
+
+    <h3 style="margin-left: 20px; color: #E67E22; font-weight: bold; margin-top: 25px;">
+      <ion-icon name="receipt"></ion-icon> Método de Pago
+    </h3>
+    <ion-segment [(ngModel)]="metodoPago" mode="ios" style="margin-top: 10px;">
+      <ion-segment-button value="yape">
+        <ion-label>Yape</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="interbank">
+        <ion-label>Interbank</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-card style="margin-top: 20px; padding: 10px; border-radius: 16px;">
+      
+      <div *ngIf="metodoPago === 'yape'" style="text-align: center;">
+        <img src="https://i.postimg.cc/CLvJqGQR/QR-Pago.jpg" alt="QR Yape" style="width: 200px; height: 200px; object-fit: contain; margin: 0 auto; display: block; border-radius: 10px;">
+        <h2 style="font-weight: bold; margin-top: 15px;">995 860 575</h2>
+        <p style="color: gray;">Titular: Leonardo Medina</p>
+      </div>
+
+      <div *ngIf="metodoPago === 'interbank'" style="text-align: center; padding: 20px 0;">
+        <h2 style="color: #00984a; font-weight: bold;">INTERBANK</h2>
+        <p style="font-size: 1.1rem; margin-bottom: 5px;"><strong>Cuenta Ahorros Soles:</strong></p>
+        <p style="font-size: 1.2rem; letter-spacing: 1px;">898-3000000000</p>
+        <br>
+        <p style="font-size: 1.1rem; margin-bottom: 5px;"><strong>CCI:</strong></p>
+        <p style="font-size: 1.2rem; letter-spacing: 1px;">003-898-013000000000-45</p>
+        <p style="color: gray; margin-top: 10px;">Titular: Leonardo Medina</p>
+      </div>
+
+      <div style="margin-top: 30px;">
+        <p style="font-size: 0.9rem; color: #eb445a; text-align: center; margin-bottom: 10px;">
+          * Tras realizar el abono, ingresa el número de operación para validar tu compra.
+        </p>
+        <ion-item class="ion-margin-bottom" lines="none" style="border: 1px solid #ccc; border-radius: 8px;">
+          <ion-label position="stacked" style="color: #333;">N° de Operación Bancaria <span style="color: red;">*</span></ion-label>
+          <ion-input type="text" [(ngModel)]="numeroOperacion" placeholder="Ej. 12345678" required></ion-input>
+        </ion-item>
+      </div>
+
+    </ion-card>
+
+    <ion-button expand="block" color="success" size="large" style="margin-top: 20px; border-radius: 12px;" (click)="finalizarCompra()">
+      Validar Pago y Enviar
+    </ion-button>
+
+  </div>
+
+
+
+<ion-modal [isOpen]="modalDetalleAbierto" (didDismiss)="cerrarDetallePedido()">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar style="--background: #f8f9fa; border-bottom: 1px solid #e0e0e0;">
+        <ion-title style="color: #333; font-weight: 600; text-align: center;">Detalle de Compra</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="cerrarDetallePedido()" style="color: #eb445a; font-weight: bold;">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    
+    <ion-content class="ion-padding" style="--background: #ffffff;">
+      <div *ngIf="pedidoSeleccionado" style="padding-top: 10px;">
+        
+        <div style="background: #fff; border-radius: 12px; border: 1px solid #eaeaea; padding: 10px; margin-bottom: 20px;">
+          
+          <div *ngFor="let art of pedidoSeleccionado.articulos; let last = last" 
+               [style.border-bottom]="last ? 'none' : '1px solid #f0f0f0'"
+               style="display: flex; align-items: center; padding: 10px 0;">
+            
+            <img [src]="art.imagen" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #eee; margin-right: 15px;">
+            
+            <div style="flex: 1;">
+              <h2 style="color: #222; margin: 0 0 5px 0; font-size: 1.1rem; font-weight: 700;">{{ art.producto }}</h2>
+              <p style="color: #666; margin: 0 0 5px 0; font-size: 0.85rem;">Talla: {{ art.talla || 'N/A' }} | Color: {{ art.color || 'N/A' }}</p>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #888; font-size: 0.9rem;">Cant: {{ art.cantidadSeleccionada }}</span>
+                <span style="color: #2dd36f; font-weight: bold; font-size: 1.1rem;">S/ {{ art.precio | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="background: #f8f9fa; border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eaeaea;">
+          <span style="color: #555; font-size: 1.1rem; font-weight: 500;">Total Pagado</span>
+          <span style="color: #222; font-size: 1.4rem; font-weight: 800;">S/ {{ pedidoSeleccionado.total | number:'1.2-2' }}</span>
+        </div>
+
+        <div style="margin-top: 25px; text-align: center; color: #888; font-size: 0.85rem;">
+          <p style="margin: 3px 0;"><strong>N° Operación:</strong> {{ pedidoSeleccionado.numeroOperacion }}</p>
+          <p style="margin: 3px 0;"><strong>Fecha:</strong> {{ pedidoSeleccionado.fecha }}</p>
+        </div>
+
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+
+
+
+</ion-content>

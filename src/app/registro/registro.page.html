@@ -1,12 +1,3 @@
-<!-- 
-<ion-content class="ion-padding">
-  <div class="registro-container">
-    <h1>HuayquiPe</h1>
-    <p>Crear nueva cuenta</p>
-  </div>
-</ion-content>
--->
-
 <ion-content class="ion-padding">
   <div class="login-wrapper">
     <div class="login-card">
@@ -16,25 +7,22 @@
       </div>
 
       <div class="mode-selector">
-        <ion-segment [value]="rol" (ionChange)="cambiarRol($event)">
+        <ion-segment value="usuario">
           <ion-segment-button value="usuario">
-            <ion-label>USUARIO</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="admin">
-            <ion-label>ADMINISTRADOR</ion-label>
+            <ion-label>CREAR USUARIO</ion-label>
           </ion-segment-button>
         </ion-segment>
       </div>
 
-      <form (ngSubmit)="onRegistroSubmit()" class="login-form">
+      <form (ngSubmit)="registrarUsuario()" class="login-form">
         
         <div class="input-wrapper">
           <ion-item lines="none" class="input-item">
             <ion-label position="floating">Nombres</ion-label>
             <ion-input 
               type="text" 
-              [(ngModel)]="registro.nombre" 
-              name="nombre"
+              [(ngModel)]="nuevoUsuario.nombres" 
+              name="nombres"
               required>
             </ion-input>
           </ion-item>
@@ -45,8 +33,8 @@
             <ion-label position="floating">Apellidos</ion-label>
             <ion-input 
               type="text" 
-              [(ngModel)]="registro.apellido" 
-              name="apellido"
+              [(ngModel)]="nuevoUsuario.apellidos" 
+              name="apellidos"
               required>
             </ion-input>
           </ion-item>
@@ -56,9 +44,9 @@
           <ion-item lines="none" class="input-item">
             <ion-label position="floating">DNI</ion-label>
             <ion-input 
-              type="text" 
+              type="tel" 
               maxlength="8"
-              [(ngModel)]="registro.dni" 
+              [(ngModel)]="nuevoUsuario.dni" 
               name="dni"
               required>
             </ion-input>
@@ -70,7 +58,7 @@
             <ion-label position="stacked">Fecha de Nacimiento</ion-label>
             <ion-input 
               type="date" 
-              [(ngModel)]="registro.fechaNacimiento" 
+              [(ngModel)]="nuevoUsuario.fechaNacimiento" 
               name="fechaNacimiento"
               required>
             </ion-input>
@@ -79,10 +67,10 @@
 
         <div class="input-wrapper">
           <ion-item lines="none" class="input-item">
-            <ion-label position="floating">Dirección</ion-label>
+            <ion-label position="floating">Dirección (De tu DNI)</ion-label>
             <ion-input 
               type="text" 
-              [(ngModel)]="registro.direccion" 
+              [(ngModel)]="nuevoUsuario.direccion" 
               name="direccion"
               required>
             </ion-input>
@@ -93,7 +81,7 @@
           <ion-item lines="none" class="input-item">
             <ion-label position="floating">Departamento</ion-label>
             <ion-select 
-              [(ngModel)]="registro.departamento" 
+              [(ngModel)]="nuevoUsuario.departamento" 
               name="departamento"
               (ionChange)="onDepartamentoSeleccionado()"
               okText="Aceptar" 
@@ -109,10 +97,10 @@
           <ion-item lines="none" class="input-item">
             <ion-label position="floating">Provincia</ion-label>
             <ion-select 
-              [(ngModel)]="registro.provincia" 
+              [(ngModel)]="nuevoUsuario.provincia" 
               name="provincia"
               (ionChange)="onProvinciaSeleccionada()"
-              [disabled]="!registro.departamento"
+              [disabled]="!nuevoUsuario.departamento"
               okText="Aceptar" 
               cancelText="Cancelar">
               <ion-select-option *ngFor="let prov of provincias" [value]="prov">
@@ -126,9 +114,9 @@
           <ion-item lines="none" class="input-item">
             <ion-label position="floating">Distrito</ion-label>
             <ion-select 
-              [(ngModel)]="registro.distrito" 
+              [(ngModel)]="nuevoUsuario.distrito" 
               name="distrito"
-              [disabled]="!registro.provincia"
+              [disabled]="!nuevoUsuario.provincia"
               okText="Aceptar" 
               cancelText="Cancelar">
               <ion-select-option *ngFor="let dist of distritos" [value]="dist">
@@ -144,8 +132,32 @@
             <ion-input 
               type="tel" 
               maxlength="9"
-              [(ngModel)]="registro.celular" 
+              [(ngModel)]="nuevoUsuario.celular" 
               name="celular"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Correo Electrónico</ion-label>
+            <ion-input 
+              type="email" 
+              [(ngModel)]="nuevoUsuario.correo" 
+              name="correo"
+              required>
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="input-wrapper">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">Contraseña (Mínimo 6 caracteres)</ion-label>
+            <ion-input 
+              type="password" 
+              [(ngModel)]="nuevoUsuario.contrasena" 
+              name="contrasena"
               required>
             </ion-input>
           </ion-item>

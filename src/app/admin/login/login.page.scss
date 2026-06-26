@@ -1,0 +1,235 @@
+/* Contenedor principal que centra la tarjeta */
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+  padding: 16px;
+}
+
+/* Tarjeta angosta (más estrecha) */
+.login-card {
+  max-width: 360px;  /* ← Esto hace que sea más angosto */
+  width: 100%;
+  background: white;
+  border-radius: 32px;
+  padding: 28px 24px 36px;
+  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+}
+
+/* Logo y título */
+.logo-container {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.app-title {
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #D4A017, #FF8C00, #FFB347);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-subtitle {
+  font-size: 1rem;
+  color: #E67E22;
+  margin: 4px 0 0;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+/* Selector de modo - TONOS MOSTAZA */
+.mode-selector {
+  margin-bottom: 28px;
+}
+
+ion-segment {
+  --background: #FFF3E0;
+  border-radius: 40px;
+  padding: 4px;
+  border: 1px solid #FFD699;
+}
+
+ion-segment-button {
+  --indicator-color: #F39C12;
+  --indicator-height: 0px;
+  --border-radius: 30px;
+  --color: #B8860B;
+  --color-checked: #FFFFFF;
+  --background-checked: linear-gradient(135deg, #F39C12, #E67E22);
+  font-weight: 600;
+  font-size: 0.8rem;
+  min-height: 40px;
+  letter-spacing: 0.5px;
+}
+
+/* Campos de entrada - borde mostaza */
+.input-item {
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: #FFFDF9;
+  box-shadow: 0 2px 6px rgba(210, 105, 30, 0.08);
+  border: 1px solid #FFDEAD;
+  transition: all 0.2s ease;
+}
+
+.input-item.item-has-focus {
+  border-color: #F39C12;
+  box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+}
+
+ion-label {
+  --color: #B8860B;
+  font-weight: 500;
+}
+
+/* Botón de login - GRADIENTE NARANJA/MOSTAZA */
+.login-button {
+  margin-top: 28px;
+  --background: linear-gradient(135deg, #F39C12, #E67E22, #D4A017);
+  --background-activated: linear-gradient(135deg, #E67E22, #D35400);
+  --border-radius: 40px;
+  --padding-top: 22px;
+  --padding-bottom: 22px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 1.5px;
+  --box-shadow: 0 6px 14px rgba(243, 156, 18, 0.35);
+}
+
+/* Botón deshabilitado */
+.login-button[disabled] {
+  --background: #FDEBD0;
+  --box-shadow: none;
+  opacity: 0.6;
+}
+
+/* Enlaces del footer */
+.footer-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 0 4px;
+}
+
+.forgot-password {
+  text-decoration: underline;
+  cursor: pointer;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.create-account {
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.forgot-text {
+  --color: #D35400;
+}
+
+.create-text {
+  --color: #F39C12;
+}
+
+.forgot-password:hover,
+.create-account:hover {
+  opacity: 0.7;
+}
+
+.error-message {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Ajuste para móviles muy pequeños */
+@media (max-width: 400px) {
+  .login-card {
+    padding: 20px 18px 28px;
+  }
+  
+  .app-title {
+    font-size: 2rem;
+  }
+  
+  .footer-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  ion-segment-button {
+    font-size: 0.7rem;
+  }
+}
+
+/* Estilos para validación de errores */
+.input-wrapper {
+  margin-bottom: 8px;
+}
+
+.input-item.has-error {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+}
+
+.error-hint {
+  font-size: 0.7rem;
+  margin: 4px 0 0 12px;
+  color: #F39C12;
+  font-weight: 500;
+}
+
+.error-message {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #e74c3c;
+}
+
+.create-text{
+  --color: #F39C12;
+  cursor: pointer;
+
+}
+
+.create-account{
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #F39C12
+}
+
+.create-account:hover {
+  opacity: 0.7;
+}
+
+.forgot-text{
+  --color: #B8860B;
+  cursor: pointer;
+}
+
+.forgot-password {
+  font-weight: 500;
+  cursor: pointer;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #B8860B;
+  text-decoration: underline ;
+}
+
+.forgot-password:hover{
+  opacity: 0.7;
+}
